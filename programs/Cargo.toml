@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["drive", "planner", "tasks", "health", "faulty", "rogue"]
+
+[workspace.dependencies]
+robot-sdk = { path = "../crates/robot-sdk" }
+fleet-msgs = { path = "../crates/fleet-msgs" }
+libm = { version = "0.2", default-features = false }
+
+# Programs ship as release builds, with arithmetic overflow still checked.
+[profile.release]
+opt-level = 3
+overflow-checks = true
+panic = "abort"
+lto = true
+codegen-units = 1
+strip = true

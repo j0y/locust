@@ -1,0 +1,18 @@
+[package]
+name = "locust-sim"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic 2D warehouse simulator for locust machines"
+
+[dependencies]
+locust-core = { path = "../locust-core" }
+robot-sdk = { path = "../robot-sdk" }
+fleet-msgs = { path = "../fleet-msgs" }
+libm = "0.2"
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+serde_json = "1"
+
+[features]
+portable-dispatch = ["locust-core/portable-dispatch"]

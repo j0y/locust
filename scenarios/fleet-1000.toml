@@ -1,0 +1,13 @@
+# The section 8 scale target: 1,000 robots, 4 programs each, 50 ticks per second.
+seed    = 1000
+robots  = 1000
+machine = "../machines/robot-50hz.toml"
+modules = "../programs/target/wasm32v1-none/release"
+
+[world]
+width  = 122
+height = 122
+
+[radio]
+delay_ms = [20, 80]
+loss     = 0.02

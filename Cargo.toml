@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = ["crates/locust-core", "crates/locust-sim", "crates/robot-sdk", "crates/fleet-msgs"]
+# Robot programs are a separate workspace: they build for WebAssembly only.
+exclude = ["programs"]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = 1

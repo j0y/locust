@@ -1,0 +1,13 @@
+# 200 robots at 100 Hz.
+seed    = 42
+robots  = 200
+machine = "../machines/robot.toml"
+modules = "../programs/target/wasm32v1-none/release"
+
+[world]
+width  = 72
+height = 62
+
+[radio]
+delay_ms = [20, 80]
+loss     = 0.02

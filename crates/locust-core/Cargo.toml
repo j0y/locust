@@ -1,0 +1,21 @@
+[package]
+name = "locust-core"
+version = "0.1.0"
+edition = "2021"
+description = "Runtime core shared by robot and simulator: loader, bus, tick, budgets, faults"
+
+[dependencies]
+# Pinned exactly: fuel accounting is part of the determinism contract.
+wasmi = { version = "=2.0.5", default-features = false, features = [
+    "stable",
+    "auto-dispatch",
+    "validate",
+    "deterministic",            # canonical NaN bit patterns
+    "prefer-btree-collections", # no hash-order or random-source dependence
+] }
+
+[features]
+# Use wasmi's plain loop dispatch instead of tail-call dispatch. Needed on
+# targets where LLVM does not turn the dispatch into real tail calls (seen on
+# 32-bit x86: stack overflow). Does not change results or fuel counts.
+portable-dispatch = ["wasmi/portable-dispatch"]

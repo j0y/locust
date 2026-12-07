@@ -1,0 +1,12 @@
+[package]
+name = "planner"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+robot-sdk.workspace = true
+fleet-msgs.workspace = true
+libm.workspace = true

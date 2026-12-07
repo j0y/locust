@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>locust viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<header>
+  <strong class="brand">locust</strong>
+  <select id="scenario" title="Scenario"></select>
+  <button id="restart" title="Start this scenario again from tick 0">Restart</button>
+  <span class="gap"></span>
+  <button id="back" title="One tick back (←, Shift for 10)">−1</button>
+  <button id="play" class="primary" title="Play or pause (Space)">Pause</button>
+  <button id="forward" title="One tick forward (→, Shift for 10)">+1</button>
+  <label>Speed
+    <select id="speed">
+      <option value="0.1">0.1×</option>
+      <option value="0.25">0.25×</option>
+      <option value="0.5">0.5×</option>
+      <option value="1">1×</option>
+      <option value="2">2×</option>
+      <option value="4">4×</option>
+      <option value="8">8×</option>
+      <option value="16">16×</option>
+      <option value="0">Max</option>
+    </select>
+  </label>
+  <span class="gap"></span>
+  <label class="check"><input type="checkbox" id="goals" checked> Goals</label>
+  <label class="check"><input type="checkbox" id="labels" checked> Numbers</label>
+  <button id="fit" title="Show the whole floor (F)">Fit</button>
+  <span class="grow"></span>
+  <span id="clock" class="mono"></span>
+  <span id="status" class="badge"></span>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="floor"></canvas>
+    <div id="tip" hidden></div>
+    <div id="notice" hidden></div>
+  </div>
+  <aside id="side"></aside>
+</main>
+<footer>
+  <span id="first" class="mono"></span>
+  <div id="timeline" title="Drag to look back through the run">
+    <div id="played"></div>
+    <div id="marks"></div>
+    <div id="thumb"></div>
+  </div>
+  <span id="head" class="mono"></span>
+</footer>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

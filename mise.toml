@@ -1,0 +1,89 @@
+[tools]
+# Programs build for wasm32v1-none (WebAssembly 1.0, no_std). The thumb target
+# proves the runtime core builds for a microcontroller; the 32-bit x86 target
+# gives a second host architecture that runs on this machine without an emulator.
+rust = { version = "1.100.0", targets = "wasm32v1-none,thumbv7em-none-eabihf,i686-unknown-linux-musl", components = "llvm-tools" }
+
+[tasks.programs]
+description = "Build the robot programs to WebAssembly"
+dir = "{{config_root}}/programs"
+run = "cargo build --release"
+
+[tasks.build]
+description = "Build programs and the simulator"
+depends = ["programs"]
+run = "cargo build --release"
+
+[tasks.test]
+description = "Runtime and simulator tests"
+depends = ["programs"]
+run = "cargo test --release"
+
+[tasks.demo]
+description = "20 robots carrying loads for one simulated minute, then print the floor"
+depends = ["build"]
+run = "./target/release/locust-sim run scenarios/small.toml --ticks 6000 --show"
+
+[tasks.view]
+description = "Open the demo in the web viewer; pick another scenario with `mise run view scenarios/slick.toml`"
+depends = ["build"]
+run = "./target/release/locust-sim view --port {{option(name='port', default='7878')}} {{arg(name='scenario', default='scenarios/small.toml')}}"
+
+[tasks.verify]
+description = "Determinism check: thread counts and program run order must not change any per-tick hash"
+depends = ["build"]
+run = [
+    "./target/release/locust-sim verify scenarios/small.toml --ticks 6000",
+    "./target/release/locust-sim verify scenarios/warehouse.toml --ticks 1500",
+    "./target/release/locust-sim verify scenarios/degraded.toml --ticks 6000",
+    "./target/release/locust-sim verify scenarios/slick.toml --ticks 6000",
+]
+
+[tasks.slick]
+description = "The demo scenario on a slick floor, where the tyres slip"
+depends = ["build"]
+run = "./target/release/locust-sim run scenarios/slick.toml --ticks 6000 --show"
+
+[tasks.degraded]
+description = "The demo scenario with noisy, late and lost sensor readings and three scripted sensor failures"
+depends = ["build"]
+run = "./target/release/locust-sim run scenarios/degraded.toml --ticks 6000 --show"
+
+[tasks.replay]
+description = "Record one robot inside a 200-robot run, then replay it alone"
+depends = ["build"]
+run = [
+    "mkdir -p target/recordings",
+    "./target/release/locust-sim run scenarios/warehouse.toml --ticks 6000 --record 17 target/recordings/robot17.rec",
+    "./target/release/locust-sim replay scenarios/warehouse.toml target/recordings/robot17.rec",
+]
+
+[tasks.scale]
+description = "Section 8 scale target: 1,000 robots, 4 programs each, 50 ticks per second"
+depends = ["build"]
+run = [
+    "./target/release/locust-sim run scenarios/fleet-1000.toml --ticks 3000 --threads 1",
+    "./target/release/locust-sim run scenarios/fleet-1000.toml --ticks 3000",
+]
+
+[tasks.embedded]
+description = "Build the runtime core for a Cortex-M4F microcontroller (no_std check)"
+run = "cargo build --release -p locust-core --target thumbv7em-none-eabihf"
+
+[tasks.cross-arch]
+description = "Run the same scenarios as a 64-bit and a 32-bit x86 build and compare every per-tick hash"
+depends = ["build"]
+env = { CARGO_TARGET_I686_UNKNOWN_LINUX_MUSL_LINKER = "rust-lld", CARGO_TARGET_I686_UNKNOWN_LINUX_MUSL_RUSTFLAGS = "-C link-self-contained=yes" }
+run = [
+    "cargo build --release -p locust-sim --target i686-unknown-linux-musl --features portable-dispatch",
+    "mkdir -p target/hashes",
+    "./target/release/locust-sim run scenarios/warehouse.toml --ticks 3000 --deep-hash --hashes target/hashes/x86_64.txt",
+    "./target/i686-unknown-linux-musl/release/locust-sim run scenarios/warehouse.toml --ticks 3000 --deep-hash --threads 5 --hashes target/hashes/i686.txt",
+    "cmp target/hashes/x86_64.txt target/hashes/i686.txt && echo 'cross-arch: all 3000 per-tick hashes identical'",
+    "./target/release/locust-sim run scenarios/degraded.toml --ticks 3000 --deep-hash --hashes target/hashes/x86_64-degraded.txt",
+    "./target/i686-unknown-linux-musl/release/locust-sim run scenarios/degraded.toml --ticks 3000 --deep-hash --threads 5 --hashes target/hashes/i686-degraded.txt",
+    "cmp target/hashes/x86_64-degraded.txt target/hashes/i686-degraded.txt && echo 'cross-arch, imperfect sensors: all 3000 per-tick hashes identical'",
+    "./target/release/locust-sim run scenarios/slick.toml --ticks 3000 --deep-hash --hashes target/hashes/x86_64-slick.txt",
+    "./target/i686-unknown-linux-musl/release/locust-sim run scenarios/slick.toml --ticks 3000 --deep-hash --threads 5 --hashes target/hashes/i686-slick.txt",
+    "cmp target/hashes/x86_64-slick.txt target/hashes/i686-slick.txt && echo 'cross-arch, slick floor: all 3000 per-tick hashes identical'",
+]

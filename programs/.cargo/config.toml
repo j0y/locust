@@ -1,0 +1,9 @@
+[build]
+# WebAssembly 1.0 only (no threads, SIMD, reference types...), no_std.
+target = "wasm32v1-none"
+
+[target.wasm32v1-none]
+rustflags = [
+    # Rust's default 1 MB stack would cost 16 pages per program.
+    "-C", "link-arg=-zstack-size=16384",
+]

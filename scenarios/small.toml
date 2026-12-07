@@ -1,0 +1,35 @@
+# A handful of robots; quick to run and easy to look at with --show.
+#
+# The robots and the floor are the normal ones, which every scenario gets
+# unless it says otherwise:
+#
+#   [physics]
+#   mass_kg       = 40    # robot without a load
+#   motor_force_n = 300   # 7.5 m/s² without a load, 2.5 m/s² with 80 kg on board
+#   friction      = 0.8   # dry floor; the tyres can push a robot at up to 0.8 g
+#
+#   [payload]
+#   kg = [20, 80]         # each load weighs a whole number of kg in this range
+seed    = 7
+robots  = 20
+machine = "../machines/robot.toml"
+modules = "../programs/target/wasm32v1-none/release"
+
+[world]
+width  = 32
+height = 22
+
+[radio]
+delay_ms = [20, 80]
+loss     = 0.02
+
+# Input script: robot 3 loses its radio for 10 seconds.
+[[event]]
+tick   = 500
+robot  = 3
+action = "radio_off"
+
+[[event]]
+tick   = 1500
+robot  = 3
+action = "radio_on"

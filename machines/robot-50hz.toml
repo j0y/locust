@@ -1,0 +1,45 @@
+# Reference robot: the same four programs at a 50 Hz base tick.
+tick_ms = 20
+
+[program.drive]
+module       = "drive.wasm"
+period_ticks = 1                # 50 Hz
+budget       = 20_000           # fuel per activation
+memory_kb    = 64
+devices      = ["motor", "encoder", "locator", "accelerometer"]
+subscribe    = ["cmd_vel"]
+publish      = ["odometry", "limits"]
+on_fault_limit = "halt_machine" # a broken drive program stops the wheels
+
+[program.planner]
+module       = "planner.wasm"
+period_ticks = 5                # 10 Hz
+phase        = 1
+budget       = 2_000_000
+memory_kb    = 512
+devices      = ["lidar", "map"]
+subscribe    = ["odometry", "limits", "obstacles", "task"]
+publish      = ["cmd_vel"]
+
+[program.tasks]
+module       = "tasks.wasm"
+period_ticks = 5
+phase        = 2
+budget       = 50_000
+memory_kb    = 64
+devices      = ["radio"]
+subscribe    = ["odometry"]
+publish      = ["task"]
+
+[program.health]
+module       = "health.wasm"
+period_ticks = 5
+phase        = 3
+budget       = 20_000
+memory_kb    = 64
+subscribe    = ["odometry", "sys.fault"]
+publish      = ["status"]
+
+[program.vision]
+native       = true             # not WebAssembly; faked by the simulator
+publish      = ["obstacles"]

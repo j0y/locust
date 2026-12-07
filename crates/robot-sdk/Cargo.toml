@@ -1,0 +1,5 @@
+[package]
+name = "robot-sdk"
+version = "0.1.0"
+edition = "2021"
+description = "Guest-side SDK: host API wrappers, entry points, panic handler, message and device layouts"

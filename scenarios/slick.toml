@@ -1,0 +1,17 @@
+# The small scenario on a slick floor (think spilled oil everywhere): the
+# programs were not written for this, and it shows.
+seed    = 7
+robots  = 20
+machine = "../machines/robot.toml"
+modules = "../programs/target/wasm32v1-none/release"
+
+[world]
+width  = 32
+height = 22
+
+[physics]
+friction = 0.1    # braking from 1.2 m/s takes 0.7 m instead of 0.1 m
+
+[radio]
+delay_ms = [20, 80]
+loss     = 0.02
